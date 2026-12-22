@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Instagram Clone Inside — Reel Insights Editor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&display=swap" rel="stylesheet" />
+    
+    <script type="importmap">
+      {
+        "imports": {
+          "/assets/index-BGngCqsG.js": "/assets/index-ImgSize07.js",
+          "/assets/ReelInsightsScreen-BYrNgIlb.js": "/assets/ReelInsightsScreen-ImgSize07.js"
+        }
+      }
+    </script>
+    
+    <!-- Load vendor chunks first -->
+    <script type="module" crossorigin src="/assets/react-vendor-D1vmx4fK.js"></script>
+    <script type="module" crossorigin src="/assets/radix-C00f4FfC.js"></script>
+    <script type="module" crossorigin src="/assets/recharts-CYj5RDfw.js"></script>
+    
+    <!-- Main bundle required for data/storage/helpers -->
+    <script type="module" crossorigin src="/assets/index-ImgSize07.js"></script>
+    
+    <link rel="stylesheet" crossorigin href="/assets/index-ImgSize02.css">
+    
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: hsl(213, 22%, 6%);
+        color: hsl(0, 0%, 98%);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      #insight-standalone-root {
+        max-width: 430px;
+        margin: 0 auto;
+        min-height: 100vh;
+        background-color: hsl(0, 0% 100%);
+        color: hsl(0, 0% 4%);
+        position: relative;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      }
+      .dark #insight-standalone-root {
+        background-color: hsl(213, 22%, 6%);
+        color: hsl(0, 0% 98%);
+      }
+      /* Standalone launcher banner when loaded directly without hash */
+      .standalone-launcher {
+        padding: 24px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        gap: 16px;
+      }
+      .standalone-btn {
+        background: #0095f6;
+        color: white;
+        font-weight: 600;
+        padding: 12px 24px;
+        border-radius: 9999px;
+        border: none;
+        cursor: pointer;
+        font-size: 15px;
+        box-shadow: 0 4px 12px rgba(0, 149, 246, 0.3);
+      }
+      .standalone-btn:active {
+        transform: scale(0.96);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="insight-standalone-root">
+      <div class="standalone-launcher">
+        <h2 style="font-size: 22px; font-weight: bold; margin-bottom: 4px;">Instagram Clone Inside</h2>
+        <p style="color: #666; font-size: 14px; max-width: 320px; line-height: 1.4;">Standalone Reel Insights Editor & Analytics. Click below to open Reel Insights for the featured post.</p>
+        <button class="standalone-btn" onclick="openInsights()">Open Reel Insights #0</button>
+      </div>
+    </div>
+
+    <!-- The actual React mount point used by the router/chunks -->
+    <div id="root" style="display:none;"></div>
+
+    <script src="/assets/graph-scrub-07.js"></script>
+    
+    <script>
+      function openInsights() {
+        window.location.hash = "#/reel-insights/0?account=just4abhii";
+        window.location.reload();
+      }
+
+      // Check URL hash on load
+      window.addEventListener('DOMContentLoaded', () => {
+        if (window.location.hash && window.location.hash.includes('reel-insights')) {
+          document.querySelector('.standalone-launcher').style.display = 'none';
+          document.getElementById('root').style.display = 'block';
+          
+          // Also dispatch event or seed default storage if empty so insights load perfectly
+          if (!localStorage.getItem('just4abhii_reels_data_v6')) {
+            console.log('Seeding default reels data for standalone insights...');
+          }
+        } else {
+          // Default to insights view if user just opened the app
+          window.location.hash = "#/reel-insights/0?account=just4abhii";
+          document.querySelector('.standalone-launcher').style.display = 'none';
+          document.getElementById('root').style.display = 'block';
+        }
+      });
+    </script>
+  </body>
+</html>
