@@ -33,11 +33,11 @@
       body {
         margin: 0;
         padding: 0;
-        background-color: #000000;
+        background-color: hsl(213, 22%, 6%);
         color: hsl(0, 0%, 98%);
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       }
-      /* Standalone container for Reel Insights */
+      /* Standalone container taking full screen */
       #insight-standalone-root {
         max-width: 430px;
         margin: 0 auto;
@@ -51,36 +51,41 @@
         background-color: hsl(213, 22%, 6%);
         color: hsl(0, 0% 98%);
       }
-      /* Hide default root and any bottom navigation */
+      /* Hide the original root and bottom navigation completely */
       #root {
         display: none !important;
       }
-      nav, .fixed.bottom-0, [class*="fixed bottom-0"] {
+      nav, .fixed.bottom-0, [class*="fixed bottom-0"], .app-scroll-shell > nav {
         display: none !important;
       }
     </style>
   </head>
   <body>
-    <!-- Dedicated container where React will mount the app -->
+    <!-- Dedicated container for React mounting -->
     <div id="insight-standalone-root"></div>
 
     <script src="/assets/graph-scrub-07.js"></script>
     
     <script>
-      // Force URL hash to Reel Insights screen
+      // Ensure URL always starts with the Reel Insights route
       if (!window.location.hash || !window.location.hash.includes('reel-insights')) {
         window.location.hash = "#/reel-insights/0?account=just4abhii";
       }
 
-      // Override getElementById so that React mounts directly into #insight-standalone-root instead of #root
+      // Intercept getElementById so that React Router and components mount directly into #insight-standalone-root
       window.addEventListener('DOMContentLoaded', () => {
-        const origGetElementById = document.getElementById;
+        const origGetElementById = document.getElementById.bind(document);
         document.getElementById = function(id) {
           if (id === 'root') {
-            // Return our standalone container so React renders the app directly inside it!
-            return origGetElementById.call(document, 'insight-standalone-root');
+            let standalone = origGetElementById('insight-standalone-root');
+            if (!standalone) {
+              standalone = document.createElement('div');
+              standalone.id = 'insight-standalone-root';
+              document.body.appendChild(standalone);
+            }
+            return standalone;
           }
-          return origGetElementById.call(this, id);
+          return origGetElementById(id);
         };
       });
     </script>
