@@ -4,8 +4,26 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.png" type="image/png" />
-    <title>Reel Insights — Standalone</title>
+    <title>Reel Insights — ONLY</title>
     
+    <script>
+      // AGGRESSIVELY CLEAR SERVICE WORKERS AND CACHE
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function(registrations) {
+          for(let registration of registrations) {
+            registration.unregister();
+            console.log("Service Worker unregistered");
+          }
+        });
+      }
+      if ('caches' in window) {
+        caches.keys().then(function(names) {
+          for (let name of names) caches.delete(name);
+          console.log("Caches deleted");
+        });
+      }
+    </script>
+
     <script type="importmap">
       {
         "imports": {
@@ -27,9 +45,10 @@
     
     <style>
       body { margin: 0; background: #000; color: #fff; font-family: sans-serif; overflow-x: hidden; }
-      #standalone-app { max-width: 430px; margin: 0 auto; min-height: 100vh; background: #fff; color: #000; position: relative; }
-      .dark #standalone-app { background: #000; color: #fff; }
+      #standalone-app { max-width: 430px; margin: 0 auto; min-height: 100vh; background: #000; color: #fff; position: relative; }
       #loading { display: flex; align-items: center; justify-content: center; height: 100vh; font-weight: bold; }
+      /* Final safety net: hide anything that isn't our app container */
+      body > *:not(#standalone-app) { display: none !important; }
     </style>
   </head>
   <body class="dark">
@@ -41,16 +60,16 @@
       import React from 'react';
       import { createRoot } from 'react-dom/client';
       
-      // We manually load the chunk and its dependencies
       async function init() {
         try {
+          // Import the component directly
           const mod = await import('./assets/ReelInsightsScreen-ImgSize07.js');
           const ReelInsights = mod.default;
           
           const container = document.getElementById('standalone-app');
           const root = createRoot(container);
           
-          // Render ONLY the component, no Router, no Shell, no Home
+          // Render ONLY the Insights component
           root.render(React.createElement(ReelInsights));
           
           console.log("Reel Insights mounted successfully");
