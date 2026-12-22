@@ -2,115 +2,65 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.png" type="image/png" />
-    <meta name="theme-color" content="#ffffff" />
-    <title>Reel Insights — Instagram Clone Inside</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&display=swap" rel="stylesheet" />
+    <title>Reel Insights — Standalone</title>
     
     <script type="importmap">
       {
         "imports": {
-          "/assets/index-BGngCqsG.js": "/assets/index-ImgSize07.js",
-          "/assets/ReelInsightsScreen-BYrNgIlb.js": "/assets/ReelInsightsScreen-ImgSize07.js"
+          "react": "/assets/react-vendor-D1vmx4fK.js",
+          "react-dom/client": "/assets/react-vendor-D1vmx4fK.js",
+          "framer-motion": "/assets/react-vendor-D1vmx4fK.js",
+          "lucide-react": "/assets/index-ImgSize07.js",
+          "./radix-C00f4FfC.js": "/assets/radix-C00f4FfC.js",
+          "./react-vendor-D1vmx4fK.js": "/assets/react-vendor-D1vmx4fK.js",
+          "./recharts-CYj5RDfw.js": "/assets/recharts-CYj5RDfw.js",
+          "./index-ImgSize07.js": "/assets/index-ImgSize07.js",
+          "./instagram-image-sizing-v1.js": "/assets/index-ImgSize07.js",
+          "./instagram-image-size-rules-v1.js": "/assets/index-ImgSize07.js"
         }
       }
     </script>
     
-    <!-- Load vendor chunks first -->
-    <script type="module" crossorigin src="/assets/react-vendor-D1vmx4fK.js"></script>
-    <script type="module" crossorigin src="/assets/radix-C00f4FfC.js"></script>
-    <script type="module" crossorigin src="/assets/recharts-CYj5RDfw.js"></script>
-    
-    <!-- Main bundle required for data/storage/helpers -->
-    <script type="module" crossorigin src="/assets/index-ImgSize07.js"></script>
-    
-    <link rel="stylesheet" crossorigin href="/assets/index-ImgSize02.css">
+    <link rel="stylesheet" href="/assets/index-ImgSize02.css">
     
     <style>
-      body {
-        margin: 0;
-        padding: 0;
-        background-color: #000000;
-        color: hsl(0, 0%, 98%);
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        overflow: hidden; /* Prevent scrolling outside the insights container */
-      }
-      /* Standalone container taking full screen */
-      #insight-standalone-root {
-        max-width: 430px;
-        margin: 0 auto;
-        height: 100vh;
-        background-color: hsl(213, 22%, 6%);
-        color: hsl(0, 0% 98%);
-        position: relative;
-        overflow-y: auto; /* Allow scrolling only inside insights */
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-        z-index: 9999; /* Ensure it stays on top */
-      }
-      /* Force hide EVERYTHING else */
-      #root, 
-      #root *,
-      body > div:not(#insight-standalone-root),
-      nav, 
-      .fixed.bottom-0, 
-      [class*="fixed bottom-0"], 
-      .app-scroll-shell,
-      .app-scroll-shell > * {
-        display: none !important;
-        visibility: hidden !important;
-        opacity: 0 !important;
-        pointer-events: none !important;
-        height: 0 !important;
-        overflow: hidden !important;
-      }
-      /* Allow our standalone root and its children to be visible */
-      #insight-standalone-root,
-      #insight-standalone-root * {
-        display: block !important;
-        visibility: visible !important;
-        opacity: 1 !important;
-        pointer-events: auto !important;
-        height: auto !important;
-      }
-      /* Specific fixes for ReelInsightsScreen internal elements */
-      #insight-standalone-root .flex { display: flex !important; }
-      #insight-standalone-root .grid { display: grid !important; }
-      #insight-standalone-root .hidden { display: none !important; }
-      #insight-standalone-root .sticky { position: sticky !important; }
+      body { margin: 0; background: #000; color: #fff; font-family: sans-serif; overflow-x: hidden; }
+      #standalone-app { max-width: 430px; margin: 0 auto; min-height: 100vh; background: #fff; color: #000; position: relative; }
+      .dark #standalone-app { background: #000; color: #fff; }
+      #loading { display: flex; align-items: center; justify-content: center; height: 100vh; font-weight: bold; }
     </style>
   </head>
-  <body>
-    <!-- Dedicated container for React mounting -->
-    <div id="insight-standalone-root"></div>
-    <!-- Hidden original root -->
-    <div id="root" style="display:none !important;"></div>
+  <body class="dark">
+    <div id="standalone-app">
+      <div id="loading">Loading Reel Insights...</div>
+    </div>
 
-    <script src="/assets/graph-scrub-07.js"></script>
-    
-    <script>
-      // Force URL hash to Reel Insights screen
-      if (!window.location.hash || !window.location.hash.includes('reel-insights')) {
-        window.location.hash = "#/reel-insights/0?account=just4abhii";
+    <script type="module">
+      import React from 'react';
+      import { createRoot } from 'react-dom/client';
+      
+      // We manually load the chunk and its dependencies
+      async function init() {
+        try {
+          const mod = await import('./assets/ReelInsightsScreen-ImgSize07.js');
+          const ReelInsights = mod.default;
+          
+          const container = document.getElementById('standalone-app');
+          const root = createRoot(container);
+          
+          // Render ONLY the component, no Router, no Shell, no Home
+          root.render(React.createElement(ReelInsights));
+          
+          console.log("Reel Insights mounted successfully");
+        } catch (err) {
+          console.error("Mount failed:", err);
+          document.getElementById('loading').innerText = "Failed to load: " + err.message;
+        }
       }
-
-      // Intercept getElementById so that React Router mounts into our standalone container
-      const origGetElementById = document.getElementById.bind(document);
-      document.getElementById = function(id) {
-        if (id === 'root') {
-          return origGetElementById('insight-standalone-root');
-        }
-        return origGetElementById(id);
-      };
-
-      // Ensure we stay on the insights screen and don't render navigation
-      window.addEventListener('hashchange', () => {
-        if (!window.location.hash.includes('reel-insights')) {
-          window.location.hash = "#/reel-insights/0?account=just4abhii";
-        }
-      });
+      
+      init();
     </script>
   </body>
 </html>
