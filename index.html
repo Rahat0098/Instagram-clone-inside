@@ -37,6 +37,7 @@
         color: hsl(0, 0%, 98%);
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       }
+      /* Standalone container for Reel Insights */
       #insight-standalone-root {
         max-width: 430px;
         margin: 0 auto;
@@ -50,48 +51,37 @@
         background-color: hsl(213, 22%, 6%);
         color: hsl(0, 0% 98%);
       }
-      /* Hide bottom navigation bar completely in standalone insights mode */
-      nav[class*="fixed bottom-0"], 
-      div[class*="fixed bottom-0"],
-      .fixed.bottom-0 {
+      /* Hide default root and any bottom navigation */
+      #root {
+        display: none !important;
+      }
+      nav, .fixed.bottom-0, [class*="fixed bottom-0"] {
         display: none !important;
       }
     </style>
   </head>
   <body>
-    <!-- The actual React mount point -->
+    <!-- Dedicated container where React will mount the app -->
     <div id="insight-standalone-root"></div>
-    <div id="root" style="display:none;"></div>
 
     <script src="/assets/graph-scrub-07.js"></script>
     
     <script>
-      // Force hash location to insights screen if not already set
+      // Force URL hash to Reel Insights screen
       if (!window.location.hash || !window.location.hash.includes('reel-insights')) {
         window.location.hash = "#/reel-insights/0?account=just4abhii";
       }
 
-      // Intercept React root and mount into our standalone container
+      // Override getElementById so that React mounts directly into #insight-standalone-root instead of #root
       window.addEventListener('DOMContentLoaded', () => {
-        // Observer to move the rendered React app into #insight-standalone-root and hide bottom nav
-        const observer = new MutationObserver((mutations) => {
-          const rootEl = document.getElementById('root');
-          const targetEl = document.getElementById('insight-standalone-root');
-          if (rootEl && rootEl.children.length > 0 && targetEl.children.length === 0) {
-            // Move children to standalone container
-            while (rootEl.firstChild) {
-              targetEl.appendChild(rootEl.firstChild);
-            }
+        const origGetElementById = document.getElementById;
+        document.getElementById = function(id) {
+          if (id === 'root') {
+            // Return our standalone container so React renders the app directly inside it!
+            return origGetElementById.call(document, 'insight-standalone-root');
           }
-          // Hide any bottom nav elements if rendered by the main app router
-          document.querySelectorAll('nav, .fixed.bottom-0').forEach(el => {
-            if (el.innerHTML.includes('Reels') || el.innerHTML.includes('Home') || el.querySelector('svg')) {
-              el.style.display = 'none';
-            }
-          });
-        });
-
-        observer.observe(document.body, { childList: true, subtree: true });
+          return origGetElementById.call(this, id);
+        };
       });
     </script>
   </body>
