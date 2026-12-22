@@ -3,83 +3,34 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="/favicon.png" type="image/png" />
-    <title>Reel Insights — ONLY</title>
-    
-    <script>
-      // AGGRESSIVELY CLEAR SERVICE WORKERS AND CACHE
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function(registrations) {
-          for(let registration of registrations) {
-            registration.unregister();
-            console.log("Service Worker unregistered");
-          }
-        });
-      }
-      if ('caches' in window) {
-        caches.keys().then(function(names) {
-          for (let name of names) caches.delete(name);
-          console.log("Caches deleted");
-        });
-      }
-    </script>
-
-    <script type="importmap">
-      {
-        "imports": {
-          "react": "/assets/react-vendor-D1vmx4fK.js",
-          "react-dom/client": "/assets/react-vendor-D1vmx4fK.js",
-          "framer-motion": "/assets/react-vendor-D1vmx4fK.js",
-          "lucide-react": "/assets/index-ImgSize07.js",
-          "./radix-C00f4FfC.js": "/assets/radix-C00f4FfC.js",
-          "./react-vendor-D1vmx4fK.js": "/assets/react-vendor-D1vmx4fK.js",
-          "./recharts-CYj5RDfw.js": "/assets/recharts-CYj5RDfw.js",
-          "./index-ImgSize07.js": "/assets/index-ImgSize07.js",
-          "./instagram-image-sizing-v1.js": "/assets/index-ImgSize07.js",
-          "./instagram-image-size-rules-v1.js": "/assets/index-ImgSize07.js"
-        }
-      }
-    </script>
-    
+    <title>Reel Insights Only</title>
     <link rel="stylesheet" href="/assets/index-ImgSize02.css">
-    
     <style>
-      body { margin: 0; background: #000; color: #fff; font-family: sans-serif; overflow-x: hidden; }
-      #standalone-app { max-width: 430px; margin: 0 auto; min-height: 100vh; background: #000; color: #fff; position: relative; }
-      #loading { display: flex; align-items: center; justify-content: center; height: 100vh; font-weight: bold; }
-      /* Final safety net: hide anything that isn't our app container */
-      body > *:not(#standalone-app) { display: none !important; }
+      body { margin: 0; background: #000; color: #fff; font-family: sans-serif; }
+      #app-mount { max-width: 430px; margin: 0 auto; min-height: 100vh; background: #fff; }
+      .dark #app-mount { background: #000; }
     </style>
   </head>
   <body class="dark">
-    <div id="standalone-app">
-      <div id="loading">Loading Reel Insights...</div>
-    </div>
-
+    <div id="app-mount"></div>
     <script type="module">
       import React from 'react';
       import { createRoot } from 'react-dom/client';
       
-      async function init() {
+      // Load ONLY the insights screen chunk
+      async function mountOnlyInsights() {
         try {
-          // Import the component directly
-          const mod = await import('./assets/ReelInsightsScreen-ImgSize07.js');
-          const ReelInsights = mod.default;
+          const mod = await import('/assets/ReelInsightsScreen-ImgSize07.js');
+          const ReelInsights = mod.default || mod.Oa; 
           
-          const container = document.getElementById('standalone-app');
+          const container = document.getElementById('app-mount');
           const root = createRoot(container);
-          
-          // Render ONLY the Insights component
           root.render(React.createElement(ReelInsights));
-          
-          console.log("Reel Insights mounted successfully");
         } catch (err) {
-          console.error("Mount failed:", err);
-          document.getElementById('loading').innerText = "Failed to load: " + err.message;
+          console.error("Critical Render Error:", err);
         }
       }
-      
-      init();
+      mountOnlyInsights();
     </script>
   </body>
 </html>
